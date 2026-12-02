@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="B1 Speaking">
+<meta name="theme-color" content="#0f1117">
+<title>B1 Speaking — Çalışma</title>
+<style>
+  :root{--bg:#0f1117;--card:#1a1d27;--card2:#222634;--line:#2d3240;--tx:#eef1f6;
+    --mut:#9aa3b2;--acc:#5b8cff;--acc2:#7c5cff;--good:#34d399;--warn:#fbbf24;--en:#dbe4ff;
+    --saf:env(safe-area-inset-top,0px)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--tx);line-height:1.5;padding-bottom:130px}
+  /* LOGIN */
+  #login{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#141826,#0f1117);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}
+  #login.hide{display:none}
+  #login .logo{font-size:44px;margin-bottom:6px}
+  #login h1{font-size:22px;margin:0 0 6px}
+  #login p{color:var(--mut);font-size:14px;margin:0 0 26px;max-width:320px}
+  #login input{width:100%;max-width:340px;padding:15px 16px;border-radius:14px;font-size:17px;
+    background:var(--card);border:1.5px solid var(--line);color:var(--tx);text-align:center;outline:none}
+  #login input:focus{border-color:var(--acc)}
+  #login button{width:100%;max-width:340px;margin-top:12px;padding:15px;border-radius:14px;
+    font-size:17px;font-weight:700;border:none;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  #login .recent{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px}
+  #login .recent b{width:100%;color:var(--mut);font-size:12px;font-weight:600}
+  #login .ru{padding:8px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+    color:var(--en);font-size:13px;cursor:pointer}
+  #login .hint{margin-top:24px;color:#6b7280;font-size:12px;max-width:320px}
+  /* TOP */
+  .top{position:sticky;top:0;z-index:30;background:rgba(15,17,23,.92);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(var(--saf) + 10px) 14px 10px}
+  .toprow{display:flex;align-items:center;gap:8px}
+  h1.t{font-size:16px;margin:0;font-weight:700;flex:1}
+  .who{font-size:12px;color:var(--acc);background:var(--card2);border:1px solid var(--line);
+    padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .modes{display:flex;gap:6px;margin-top:10px}
+  .mode{flex:1;text-align:center;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:600;
+    background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer}
+  .mode.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+  .statusbar{display:flex;gap:8px;margin-top:9px;align-items:center}
+  .testb{padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:700;
+    background:linear-gradient(135deg,var(--good),#2bb989);color:#06231a;border:none;cursor:pointer;white-space:nowrap}
+  .stat{flex:1;font-size:12px;color:var(--mut);min-height:14px}
+  .stat.err{color:var(--warn)}
+  .cats{display:flex;gap:7px;overflow-x:auto;padding:11px 14px 2px;-webkit-overflow-scrolling:touch}
+  .cats::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;
+    background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer}
+  .chip.on{background:var(--en);color:#0f1117;border-color:transparent}
+  .count{font-size:12px;color:var(--mut);padding:7px 14px 0;max-width:720px;margin:0 auto}
+  .reset{color:var(--mut);text-decoration:underline;cursor:pointer}
+  .wrap{padding:4px 14px 0;max-width:720px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .card.active{border-color:var(--acc)}
+  .qrow{display:flex;gap:10px;align-items:flex-start}
+  .num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--card2);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--acc)}
+  .q{font-size:15.5px;font-weight:650;flex:1}
+  .tr{font-size:13px;color:var(--mut);margin:7px 0 0 40px}
+  .albl{font-size:11px;letter-spacing:.05em;color:var(--good);font-weight:700;margin:12px 0 5px;display:flex;justify-content:space-between;align-items:center}
+  .albl .rst{color:var(--mut);font-weight:600;text-decoration:underline;cursor:pointer;letter-spacing:0}
+  textarea.a{width:100%;font-family:inherit;font-size:15px;color:var(--en);background:var(--card2);
+    border:1px solid var(--line);border-left:3px solid var(--good);border-radius:11px;padding:11px 12px;
+    resize:none;outline:none;line-height:1.5;overflow:hidden}
+  textarea.a:focus{border-color:var(--acc);border-left-color:var(--acc)}
+  .btns{display:flex;gap:8px;margin-top:11px}
+  .b{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line);
+    background:var(--card2);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .b:active{transform:scale(.97)}
+  .b.play{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+  .b.done{background:rgba(52,211,153,.15);color:var(--good);border-color:rgba(52,211,153,.4)}
+  .fc .tr,.fc textarea.a,.fc .albl{display:none}
+  .fc.rev .tr,.fc.rev textarea.a,.fc.rev .albl{display:block}
+  .fc.rev .albl{display:flex}
+  .tap{font-size:12px;color:var(--mut);text-align:center;margin-top:10px;font-weight:600;cursor:pointer}
+  .hide{display:none!important}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(20,23,32,.96);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    padding:9px 14px calc(env(safe-area-inset-bottom,0px) + 9px)}
+  .speed{display:flex;align-items:center;gap:7px;padding:4px 2px 2px;max-width:720px;margin:0 auto}
+  .speed span{font-size:12px;color:var(--mut);min-width:54px}
+  input[type=range]{flex:1;accent-color:var(--acc)}
+  .dockrow{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+  .dbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);
+    background:var(--card2);color:var(--tx);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .dbtn.main{width:54px;height:54px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent;font-size:21px}
+  .dinfo{flex:1;min-width:0}.dinfo .t{font-size:11px;color:var(--mut)}
+  .dinfo .p{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="logo">🎧</div>
+  <h1>B1 Speaking Çalışma</h1>
+  <p>Adını yaz ve gir. Cevapların sana özel kaydedilir — herkesin kendi cevabı olur.</p>
+  <input id="uname" type="text" placeholder="Adın (örn: tuba)" autocomplete="off" autocapitalize="off" enterkeyhint="go">
+  <button id="enter">Giriş yap →</button>
+  <div class="recent" id="recent"></div>
+  <div class="hint">💡 Sesin çalışması için bu dosyayı <b>Safari / Chrome</b>'da aç. Cevaplar bu telefonda saklanır.</div>
+</div>
+
+<div class="top">
+  <div class="toprow">
+    <h1 class="t">B1 Speaking 🎧</h1>
+    <div class="who" id="who">👤</div>
+  </div>
+  <div class="modes">
+    <div class="mode on" data-mode="study">📖 Çalış</div>
+    <div class="mode" data-mode="flash">🔁 Kart</div>
+    <div class="mode" data-mode="listen">🎧 Dinle</div>
+  </div>
+  <div class="statusbar">
+    <button class="testb" id="test">🔈 Ses Testi</button>
+    <div class="stat" id="stat">Sesi açmak için önce bu butona dokun ▶</div>
+  </div>
+</div>
+
+<div class="cats" id="cats"></div>
+<div class="count" id="count"></div>
+<div class="wrap" id="wrap"></div>
+
+<div class="dock hide" id="dock">
+  <div class="speed"><span id="spdlbl">Hız 0.95x</span>
+    <input type="range" id="spd" min="0.6" max="1.2" step="0.05" value="0.95"></div>
+  <div class="dockrow">
+    <button class="dbtn" id="prev">⏮</button>
+    <button class="dbtn main" id="play">▶</button>
+    <button class="dbtn" id="next">⏭</button>
+    <div class="dinfo"><div class="t" id="dstate">Dinleme Modu — hepsini arka arkaya okur</div>
+      <div class="p" id="dpos">Hazır</div></div>
+    <button class="dbtn" id="rep">🔁</button>
+  </div>
+</div>
+
+<script>
+const CATS=[{id:1,name:"Günlük Hayat"},{id:2,name:"Aile & Arkadaş"},{id:3,name:"Hobiler"},
+{id:4,name:"Eğitim & Dil"},{id:5,name:"İş & Kariyer"},{id:6,name:"Seyahat"},
+{id:7,name:"Sağlık"},{id:8,name:"Çevre"},{id:9,name:"Kişisel"},{id:10,name:"Rol Yapma"}];
+const D=[
+{id:1,c:1,q:"How have your daily routines changed in the last few years?",tr:"Son yıllarda günlük rutinlerin nasıl değişti?",a:"My daily routines have changed a lot. I use my phone more now, and sometimes I work from home. I also try to sleep earlier than before."},
+{id:2,c:1,q:"What is the most stressful part of your week, and how do you deal with it?",tr:"Haftanın en stresli kısmı nedir, nasıl başa çıkıyorsun?",a:"The middle of the week is the most stressful because I have a lot of work. I deal with it by making a list and taking short breaks."},
+{id:3,c:1,q:"How do you usually balance your work or study time with your personal life?",tr:"İş/çalışma ile kişisel hayatını nasıl dengeliyorsun?",a:"I try to finish my work first, and then I keep my evenings free for family and hobbies. Planning my time really helps me."},
+{id:4,c:1,q:"What new habit would you like to start this year, and why?",tr:"Bu yıl hangi yeni alışkanlığı başlatmak istersin, neden?",a:"I would like to start exercising every morning, because it gives me energy for the whole day and keeps me healthy."},
+{id:5,c:1,q:"How do you spend a typical rainy day at home?",tr:"Yağmurlu bir günü evde nasıl geçirirsin?",a:"On a rainy day, I stay at home, watch a movie, and drink a hot tea. Sometimes I read a book too."},
+{id:6,c:1,q:"What is something you do every week that you really enjoy?",tr:"Her hafta yaptığın ve gerçekten sevdiğin şey nedir?",a:"Every week I meet my friends, and I really enjoy it. We talk, laugh, and relax together."},
+{id:7,c:1,q:"How do you usually prepare for an important exam or busy day?",tr:"Önemli bir sınava/yoğun güne nasıl hazırlanırsın?",a:"I prepare by making a plan and studying a little every day. I also try to sleep well the night before."},
+{id:8,c:1,q:"Do you prefer to plan your day in advance or be spontaneous? Why?",tr:"Gününü önceden mi planlarsın yoksa spontane mi olursun? Neden?",a:"I prefer to plan my day in advance, because it helps me feel calm and organized. But sometimes being spontaneous is fun."},
+{id:9,c:1,q:"What is your favorite time of day, and what do you usually do then?",tr:"Günün en sevdiğin vakti nedir, o zaman ne yaparsın?",a:"My favorite time of day is the morning. It is quiet, and I drink my coffee and plan my day."},
+{id:10,c:1,q:"How do you usually organize your personal tasks and commitments?",tr:"Kişisel işlerini nasıl organize edersin?",a:"I use the calendar on my phone and a to-do list. I write everything down so I don't forget anything."},
+{id:11,c:2,q:"What qualities do you think are most important in a good friend?",tr:"İyi bir arkadaşta en önemli özellikler neler?",a:"A good friend is honest, kind, and always there when you need help. For me, trust is the most important thing."},
+{id:12,c:2,q:"How do you usually resolve a disagreement with a friend or family member?",tr:"Arkadaş/aileyle anlaşmazlığı nasıl çözersin?",a:"I try to stay calm and talk about the problem. I listen to the other person, and we find a solution together."},
+{id:13,c:2,q:"How do you keep in touch with friends who live far away?",tr:"Uzaktaki arkadaşlarınla nasıl iletişimde kalırsın?",a:"I keep in touch by calling them or sending messages online. Sometimes we do video calls too."},
+{id:14,c:2,q:"Describe a family member you admire and explain why.",tr:"Hayran olduğun bir aile üyesini anlat, neden?",a:"I admire my mother. She is strong and kind, and she always helps other people. She taught me to be patient."},
+{id:15,c:2,q:"What is an activity or tradition your family always enjoys doing together?",tr:"Ailenin birlikte severek yaptığı aktivite/gelenek?",a:"My family loves having dinner together on weekends. We cook, eat, and talk about our week."},
+{id:16,c:2,q:"How do you meet new people or make new friends in your city?",tr:"Şehrinde yeni insanlarla nasıl tanışırsın?",a:"I meet new people at work, at the gym, or through my friends. I try to be friendly and open."},
+{id:17,c:2,q:"In what ways are you similar to or different from your parents?",tr:"Anne babandan ne yönde benzer/farklısın?",a:"I am similar to my father because I am calm. But I am more social, like my mother."},
+{id:18,c:2,q:"Why is it important to spend quality time with family?",tr:"Aileyle kaliteli vakit geçirmek neden önemli?",a:"Spending time with family is important because they support you. It also makes our relationship stronger."},
+{id:19,c:2,q:"What was a memorable event or celebration you attended with your friends?",tr:"Arkadaşlarınla katıldığın unutulmaz bir etkinlik?",a:"Last year I went to a friend's wedding. It was beautiful, and we danced and had a great time."},
+{id:20,c:2,q:"Do you think it is better to have a few close friends or many acquaintances? Why?",tr:"Az yakın arkadaş mı çok tanıdık mı? Neden?",a:"I think it is better to have a few close friends. They really know you, and you can trust them."},
+{id:21,c:3,q:"What is a hobby or activity you used to do as a child but stopped doing?",tr:"Çocukken yapıp bıraktığın bir hobi?",a:"When I was a child, I used to play football every day. But I stopped when I got busy with school and work."},
+{id:22,c:3,q:"What kind of movies or TV series do you enjoy, and why?",tr:"Ne tür film/dizi seversin, neden?",a:"I enjoy comedies because they make me laugh and relax. I also like action movies when I want some excitement."},
+{id:23,c:3,q:"Describe a movie or book that left a strong impression on you.",tr:"Seni etkileyen bir film/kitap anlat.",a:"I watched a movie about a real family, and it left a strong impression on me. It made me think about life in a different way."},
+{id:24,c:3,q:"How do you choose what music to listen to when you want to relax?",tr:"Rahatlamak için müziği nasıl seçersin?",a:"When I want to relax, I choose soft and slow music. It helps me feel calm after a busy day."},
+{id:25,c:3,q:"Do you prefer going to concerts, live events, or watching them online? Why?",tr:"Konser/canlı mı online mı? Neden?",a:"I prefer going to live events because the atmosphere is amazing. But watching online is easier and cheaper."},
+{id:26,c:3,q:"What is a creative skill you would like to improve in your free time?",tr:"Boş vaktinde geliştirmek istediğin yaratıcı yetenek?",a:"I would like to improve my drawing. It is relaxing, and I think I can get better with practice."},
+{id:27,c:3,q:"How do you usually find recommendations for new books, movies, or games?",tr:"Yeni kitap/film/oyun önerilerini nasıl bulursun?",a:"I usually find recommendations from my friends or online reviews. Social media also gives me good ideas."},
+{id:28,c:3,q:"Why do you think hobbies are important for mental well-being?",tr:"Hobiler ruh sağlığı için neden önemli?",a:"Hobbies are important because they help us relax and forget our problems. They make us happy and reduce stress."},
+{id:29,c:3,q:"If you had an entire free weekend with no commitments, what would you do?",tr:"Boş bir hafta sonun olsa ne yapardın?",a:"If I had a free weekend, I would travel to a new city, try new food, and just relax with my friends."},
+{id:30,c:3,q:"Describe an outdoor activity or sport you enjoy or would like to try.",tr:"Sevdiğin/denemek istediğin açık hava sporu?",a:"I enjoy swimming because it is good exercise and very relaxing. I would also like to try hiking in the mountains."},
+{id:31,c:4,q:"What has been the biggest challenge for you in learning English so far?",tr:"İngilizce öğrenmede en büyük zorluğun?",a:"The biggest challenge for me is speaking. I understand English well, but sometimes I feel nervous when I speak."},
+{id:32,c:4,q:"How do you practice your English speaking and listening skills outside of class?",tr:"İngilizceyi ders dışında nasıl pratik yaparsın?",a:"I practice by watching English videos, listening to music, and speaking with my friends online."},
+{id:33,c:4,q:"What was your favorite subject in school, and how has it helped you today?",tr:"Okuldaki en sevdiğin ders, bugün faydası?",a:"My favorite subject was history, because I like learning about the past. It helped me understand the world better."},
+{id:34,c:4,q:"Do you think studying in a group or studying alone is more effective? Why?",tr:"Grupla mı yalnız mı çalışmak etkili? Neden?",a:"I think studying alone is better for me because I can focus. But studying in a group is good for sharing ideas."},
+{id:35,c:4,q:"How important is it to learn a second language in today's world?",tr:"İkinci dil öğrenmek ne kadar önemli?",a:"Learning a second language is very important today. It helps you travel, find a job, and meet new people."},
+{id:36,c:4,q:"Describe a memorable lesson or teacher that inspired you.",tr:"Seni etkileyen bir ders/öğretmen anlat.",a:"I had a great English teacher who was very patient and funny. She made me love the language."},
+{id:37,c:4,q:"What advice would you give to someone who is just starting to learn English?",tr:"İngilizceye yeni başlayana tavsiye?",a:"My advice is to practice every day, even a little. Don't be afraid to make mistakes, because that's how you learn."},
+{id:38,c:4,q:"Do you prefer traditional printed textbooks or online learning resources? Why?",tr:"Basılı kitap mı online kaynak mı? Neden?",a:"I prefer online resources because they are easy to use and always available. But books are good for focus."},
+{id:39,c:4,q:"How do you stay motivated when learning something difficult?",tr:"Zor bir şey öğrenirken motivasyonunu nasıl korursun?",a:"I stay motivated by setting small goals and remembering why I started. I also reward myself when I finish."},
+{id:40,c:4,q:"What skill (other than languages) do you think everyone should learn?",tr:"(Dil dışında) herkesin öğrenmesi gereken yetenek?",a:"I think everyone should learn cooking. It is a very useful skill, and it is healthy and fun."},
+{id:41,c:5,q:"What kind of work environment makes you feel most productive?",tr:"Hangi çalışma ortamı seni verimli yapar?",a:"I feel most productive in a quiet and clean place. I also like having a friendly team around me."},
+{id:42,c:5,q:"What are the most important factors for you when choosing a job?",tr:"İş seçerken en önemli faktörler?",a:"The most important factors are a good salary, nice colleagues, and the chance to learn new things."},
+{id:43,c:5,q:"Where do you see yourself professionally in five years?",tr:"Beş yıl sonra meslekte kendini nerede görüyorsun?",a:"In five years, I see myself in a better position, with more experience and more responsibility."},
+{id:44,c:5,q:"Do you think it is better to stay in one career or try different jobs? Why?",tr:"Tek kariyer mi farklı işler mi? Neden?",a:"I think it is good to try different jobs when you are young. You learn more and find what you really like."},
+{id:45,c:5,q:"How do you handle challenging situations or deadlines at school or work?",tr:"Zor durumları/son teslim tarihlerini nasıl yönetirsin?",a:"I stay calm and make a plan. I do the most important tasks first, and I ask for help if I need it."},
+{id:46,c:5,q:"What skills or qualifications do you think will be needed for future jobs?",tr:"Gelecekteki işler için hangi beceriler gerekli?",a:"I think future jobs will need computer skills and good communication. Being flexible will also be important."},
+{id:47,c:5,q:"Would you like to start your own business one day? Why or why not?",tr:"Kendi işini kurmak ister misin? Neden?",a:"Yes, I would like to start my own business one day, because I like being my own boss and having new ideas."},
+{id:48,c:5,q:"How does technology affect the way you study or work every day?",tr:"Teknoloji çalışma şeklini nasıl etkiliyor?",a:"Technology helps me a lot. I can find information quickly and work from almost anywhere."},
+{id:49,c:5,q:"What is a project or achievement you are proud of?",tr:"Gurur duyduğun bir proje/başarı?",a:"I am proud of a project I finished at school. It was difficult, but I worked hard and did a good job."},
+{id:50,c:5,q:"Do you prefer working as part of a team or independently? Explain why.",tr:"Takımla mı tek başına mı çalışırsın? Neden?",a:"I prefer working in a team because we share ideas and help each other. But sometimes I like working alone to focus."},
+{id:51,c:6,q:"Describe a city or place you visited that exceeded your expectations.",tr:"Beklentini aşan bir şehir/yer anlat.",a:"I visited a small coastal town, and it was better than I expected. The people were friendly, and the views were beautiful."},
+{id:52,c:6,q:"What are the main differences between traveling in your own country and abroad?",tr:"Kendi ülken ve yurt dışı seyahati farkları?",a:"When you travel abroad, the language and culture are different. In your own country, everything feels more familiar and easy."},
+{id:53,c:6,q:"How do you prepare before going on a trip to a new place?",tr:"Yeni bir yere gitmeden önce nasıl hazırlanırsın?",a:"Before a trip, I search online, book my hotel, and make a list of places I want to visit."},
+{id:54,c:6,q:"What cultural customs or traditions in your country are you most proud of?",tr:"Ülkenin gurur duyduğun gelenekleri?",a:"I am proud of our food and our hospitality. We always welcome our guests with a big meal."},
+{id:55,c:6,q:"Would you like to live and study or work in another country for a year? Why?",tr:"Bir yıl yurt dışında yaşamak ister misin? Neden?",a:"Yes, I would love to live abroad for a year. It is a great way to learn a new culture and a new language."},
+{id:56,c:6,q:"What is the best way to experience local culture when visiting a new city?",tr:"Yeni şehirde yerel kültürü deneyimlemenin en iyi yolu?",a:"The best way is to eat local food, talk to local people, and visit small markets instead of only tourist places."},
+{id:57,c:6,q:"Describe a place in your country that you would recommend to international tourists.",tr:"Turistlere önereceğin bir yer?",a:"I would recommend Istanbul. It is beautiful, it has a lot of history, and the food is amazing."},
+{id:58,c:6,q:"Do you prefer relaxing holidays or active, adventurous holidays? Why?",tr:"Rahat tatil mi maceralı tatil mi? Neden?",a:"I prefer relaxing holidays because I want to rest. But sometimes I enjoy a little adventure too."},
+{id:59,c:6,q:"What challenges do people face when adapting to living in a new country?",tr:"Yeni ülkeye uyum sağlarken zorluklar?",a:"People face challenges like a new language, different food, and missing their family and friends."},
+{id:60,c:6,q:"How has travel changed in recent years because of new technology?",tr:"Teknoloji nedeniyle seyahat nasıl değişti?",a:"Travel has changed a lot. Now we book everything online and use apps for maps and translation."},
+{id:61,c:7,q:"What do you do to maintain a healthy lifestyle during busy periods?",tr:"Yoğun dönemlerde sağlığı nasıl korursun?",a:"During busy times, I try to eat well, drink water, and walk a little every day. Even small things help."},
+{id:62,c:7,q:"How does physical exercise affect your mood and energy levels?",tr:"Egzersiz ruh haline/enerjine nasıl etki eder?",a:"Exercise makes me feel happy and gives me energy. After sport, I feel less stressed and I sleep better."},
+{id:63,c:7,q:"What changes could people make to eat healthier every day?",tr:"Daha sağlıklı yemek için ne değiştirilebilir?",a:"People could eat more fruit and vegetables and cook at home more. Drinking water instead of soda also helps."},
+{id:64,c:7,q:"How do you manage stress when you have a lot of things to complete?",tr:"Çok işin varken stresi nasıl yönetirsin?",a:"I manage stress by taking breaks, listening to music, and talking to friends. Making a plan also helps me a lot."},
+{id:65,c:7,q:"Why is getting enough sleep important for young adults and students?",tr:"Yeterli uyku gençler için neden önemli?",a:"Sleep is very important because it helps your brain and body rest. Without sleep, you can't focus or learn well."},
+{id:66,c:7,q:"What is your opinion on social media fasts or taking breaks from technology?",tr:"Sosyal medya molası hakkında ne düşünürsün?",a:"I think taking breaks from social media is a good idea. It helps your mind relax and gives you more free time."},
+{id:67,c:7,q:"How do you like to relax after a long and tiring day?",tr:"Yorgun bir günün ardından nasıl rahatlarsın?",a:"After a tiring day, I like to take a shower, watch TV, and drink a warm tea. It really helps me relax."},
+{id:68,c:7,q:"What role does spending time in nature play in your well-being?",tr:"Doğada vakit geçirmenin sağlığına rolü?",a:"Nature is very good for me. Walking outside makes me feel calm and happy, and I forget my problems."},
+{id:69,c:7,q:"Do you think people today care more about health and fitness than in the past?",tr:"İnsanlar bugün sağlığa eskisinden çok mu önem veriyor?",a:"Yes, I think people care more about health now. They go to the gym and eat healthy food more than before."},
+{id:70,c:7,q:"What is one health habit you want to improve in your life?",tr:"Geliştirmek istediğin bir sağlık alışkanlığı?",a:"I want to drink more water and sleep earlier. These small habits can really improve my health."},
+{id:71,c:8,q:"What simple actions can individuals take to reduce waste at home?",tr:"Evde atığı azaltmak için basit adımlar?",a:"People can reduce waste by using less plastic, recycling, and not throwing away food. Small actions make a difference."},
+{id:72,c:8,q:"How do people in your town or city travel around, and how could it be improved?",tr:"Şehrinde ulaşım nasıl, nasıl iyileşir?",a:"In my city, people use buses, cars, and the metro. It could be improved with more bike lanes and cleaner buses."},
+{id:73,c:8,q:"Do you think recycling programs in your neighborhood are effective? Why or why not?",tr:"Mahallendeki geri dönüşüm etkili mi? Neden?",a:"I think recycling programs are helpful, but we need more bins and more information for people."},
+{id:74,c:8,q:"How does weather affect your daily plans and mood?",tr:"Hava durumu planlarını/ruh halini nasıl etkiler?",a:"Weather really affects my plans. On sunny days I feel happy and go out, but rainy days make me stay at home."},
+{id:75,c:8,q:"Why is it important to protect local parks and green spaces in cities?",tr:"Yeşil alanları korumak neden önemli?",a:"Green spaces are important because they give us clean air and a place to relax. They are good for our health."},
+{id:76,c:8,q:"What environmental topic do you hear about most in the news?",tr:"Haberlerde en çok duyduğun çevre konusu?",a:"In the news, I hear a lot about climate change and pollution. It is a big problem for everyone."},
+{id:77,c:8,q:"How can schools encourage young people to care more about nature?",tr:"Okullar gençleri doğaya önem vermeye nasıl teşvik eder?",a:"Schools can teach children about nature and plant trees together. Fun activities help them care more."},
+{id:78,c:8,q:"Do you think buying second-hand items is a good trend? Why or why not?",tr:"İkinci el almak iyi bir trend mi? Neden?",a:"Yes, buying second-hand is a good trend. It saves money, and it is better for the environment."},
+{id:79,c:8,q:"How has your local area changed over the past few years?",tr:"Yaşadığın bölge nasıl değişti?",a:"My local area has changed a lot. There are more buildings and shops now, but less green space."},
+{id:80,c:8,q:"What small change could your community make to become greener?",tr:"Topluluğun daha yeşil olmak için ne yapabilir?",a:"My community could plant more trees and recycle more. We could also use less plastic in daily life."},
+{id:81,c:9,q:"Describe an unexpected situation you experienced and how you handled it.",tr:"Beklenmedik bir durum ve nasıl başa çıktın?",a:"Once I missed my bus and was late for an important meeting. I stayed calm, took a taxi, and explained the situation."},
+{id:82,c:9,q:"What is a decision you made in the past that turned out to be very good?",tr:"Geçmişte çok iyi çıkan bir karar?",a:"A good decision I made was to start learning English. It opened many new doors for me."},
+{id:83,c:9,q:"Do you prefer reading news online or watching television news? Why?",tr:"Haberi online mı TV'den mi? Neden?",a:"I prefer reading news online because it is fast and I can read it anywhere. I can also choose what I want to read."},
+{id:84,c:9,q:"What is something new you tried recently for the first time? How was it?",tr:"İlk kez denediğin yeni bir şey? Nasıldı?",a:"Recently I tried a new sport for the first time. It was difficult at first, but it was really fun."},
+{id:85,c:9,q:"How do you feel about online shopping compared to physical shopping?",tr:"Online alışveriş vs mağaza?",a:"I like online shopping because it is easy and fast. But in physical shops, you can see and touch the products."},
+{id:86,c:9,q:"Describe an event or experience that taught you an important lesson.",tr:"Sana önemli bir ders veren bir olay?",a:"Once I failed an exam, and it taught me to study harder and never give up. It was an important lesson."},
+{id:87,c:9,q:"What is an item you bought recently that made your life easier?",tr:"Hayatını kolaylaştıran son aldığın şey?",a:"I bought wireless headphones recently, and they made my life easier. Now I can listen to music anywhere."},
+{id:88,c:9,q:"Do you think social media brings people together or creates distance? Why?",tr:"Sosyal medya birleştirir mi uzaklaştırır mı?",a:"I think social media brings people together, but it can also create distance. It depends on how we use it."},
+{id:89,c:9,q:"What is something you are looking forward to in the coming months?",tr:"Önümüzdeki aylarda beklediğin şey?",a:"I am looking forward to a holiday with my family. I really want to relax and have a good time."},
+{id:90,c:9,q:"How do you usually celebrate success or good news in your life?",tr:"Başarıyı/iyi haberi nasıl kutlarsın?",a:"I usually celebrate with my family and friends. We go out for dinner or have a small party at home."},
+{id:91,c:10,q:"A friend wants to start learning a new language. Give them three practical pieces of advice.",tr:"Dil öğrenmeye başlayan arkadaşına 3 tavsiye ver.",a:"First, practice a little every day. Second, watch movies and listen to music in that language. Third, don't be afraid to make mistakes."},
+{id:92,c:10,q:"Your school or workplace is planning an outing. Suggest two activities and give reasons.",tr:"Okul/iş gezisi için 2 aktivite öner, neden?",a:"I suggest we go to a park for a picnic, because it is relaxing and everyone can join. Or we could try bowling, because it is fun and active."},
+{id:93,c:10,q:"You want to convince a friend to start going to the gym or exercising with you.",tr:"Arkadaşını spora başlamaya ikna et.",a:"Come to the gym with me! Exercise is good for your health, and it is more fun when we go together. We can motivate each other."},
+{id:94,c:10,q:"Recommend a holiday destination to a friend who wants a quiet and relaxing trip.",tr:"Sakin tatil isteyen arkadaşına yer öner.",a:"You should visit a small town near the sea. It is quiet, beautiful, and perfect for relaxing. You can rest and enjoy nature."},
+{id:95,c:10,q:"You had a bad experience at a cafe or restaurant. Explain the problem politely to the manager.",tr:"Kafede kötü deneyim; sorunu kibarca yöneticiye anlat.",a:"Excuse me, I am sorry, but my food was cold and the service was very slow. Could you please help me with this? Thank you."},
+{id:96,c:10,q:"Your classmate is feeling stressed about an upcoming exam. Offer help and encouragement.",tr:"Sınavdan stresli arkadaşına yardım/moral ver.",a:"Don't worry, you can do it! Let's study together and take breaks. If you prepare a little every day, you will feel much better."},
+{id:97,c:10,q:"Plan a surprise birthday party for a mutual friend with a partner.",tr:"Ortak bir arkadaşa sürpriz parti planla.",a:"Let's plan a surprise party! You bring the cake, and I will invite the friends. We can decorate the room and hide until she arrives."},
+{id:98,c:10,q:"Advise a colleague who wants to improve their time management skills.",tr:"Zaman yönetimini geliştirmek isteyen meslektaşa tavsiye.",a:"You should make a to-do list and do the most important things first. Also, take short breaks and avoid your phone when you work."},
+{id:99,c:10,q:"Compare two different options for moving into a new apartment (city center vs. quiet suburb).",tr:"Yeni daire: şehir merkezi vs sakin banliyö.",a:"The city center is exciting and close to everything, but it is noisy and expensive. The quiet suburb is cheaper and calmer, but far from the center."},
+{id:100,c:10,q:"Explain to a friend why you cannot attend their event this weekend and suggest an alternative date.",tr:"Etkinliğe neden gelemeyeceğini açıkla, alternatif tarih öner.",a:"I am really sorry, but I can't come this weekend because I have a family event. Can we meet next weekend instead? I would love to see you."}
+];
+
+/* ---------- user system ---------- */
+let user=null, mode="study", cat=0;
+const $=s=>document.querySelector(s);
+function allUsers(){try{return JSON.parse(localStorage.getItem('b1_users')||'[]')}catch(e){return[]}}
+function ukey(){return 'b1prof_'+user;}
+function prof(){try{return JSON.parse(localStorage.getItem(ukey())||'{}')}catch(e){return{}}}
+function saveProf(p){try{localStorage.setItem(ukey(),JSON.stringify(p))}catch(e){}}
+function ans(id){const p=prof();return (p.ans&&p.ans[id]!=null)?p.ans[id]:D.find(d=>d.id==id).a;}
+function setAns(id,v){const p=prof();p.ans=p.ans||{};if(v===D.find(d=>d.id==id).a){delete p.ans[id];}else{p.ans[id]=v;}saveProf(p);}
+function isDone(id){const p=prof();return p.done&&p.done[id];}
+function toggleDone(id){const p=prof();p.done=p.done||{};if(p.done[id])delete p.done[id];else p.done[id]=1;saveProf(p);}
+
+function renderRecent(){
+  const u=allUsers();
+  const box=$('#recent');
+  if(!u.length){box.innerHTML='';return;}
+  box.innerHTML='<b>Kayıtlı kullanıcılar:</b>'+u.map(n=>`<div class="ru" data-u="${encodeURIComponent(n)}">👤 ${n}</div>`).join('');
+  box.querySelectorAll('.ru').forEach(e=>e.onclick=()=>login(decodeURIComponent(e.dataset.u)));
+}
+function login(name){
+  name=(name||'').trim();if(!name)return;
+  user=name;
+  let u=allUsers();if(!u.includes(name)){u.push(name);try{localStorage.setItem('b1_users',JSON.stringify(u))}catch(e){}}
+  try{localStorage.setItem('b1_last',name)}catch(e){}
+  $('#login').classList.add('hide');
+  $('#who').textContent='👤 '+name;
+  render();
+}
+$('#enter').onclick=()=>login($('#uname').value);
+$('#uname').addEventListener('keydown',e=>{if(e.key==='Enter')login($('#uname').value);});
+$('#who').onclick=()=>{ warm(); $('#login').classList.remove('hide'); renderRecent(); $('#uname').value=''; $('#uname').focus(); };
+(function initLogin(){ renderRecent(); const last=localStorage.getItem('b1_last'); if(last)$('#uname').value=last; setTimeout(()=>$('#uname').focus(),300); })();
+
+/* ---------- speech ---------- */
+let voices=[],enVoice=null,warmed=false,resumeTimer=null;
+const speechOK=(typeof window!=='undefined'&&'speechSynthesis'in window&&typeof SpeechSynthesisUtterance!=='undefined');
+let rate=parseFloat(localStorage.getItem('b1rate')||'0.95');
+function setStat(m,e){const s=$('#stat');if(s){s.textContent=m;s.classList.toggle('err',!!e);}}
+function loadVoices(){if(!speechOK)return;try{voices=speechSynthesis.getVoices()}catch(e){voices=[]}enVoice=voices.find(v=>/en[-_]GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;}
+if(speechOK){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function warm(){if(!speechOK||warmed)return;try{const u=new SpeechSynthesisUtterance('ok');u.volume=0;u.rate=1.4;speechSynthesis.speak(u);warmed=true}catch(e){}}
+function stopSpeak(){if(!speechOK)return;try{speechSynthesis.cancel()}catch(e){}if(resumeTimer){clearInterval(resumeTimer);resumeTimer=null}}
+function say(text,cb){
+  if(!speechOK){setStat('⚠️ Bu tarayıcı sesli okumayı desteklemiyor. Safari/Chrome dene.',1);if(cb)cb();return;}
+  try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';if(enVoice)u.voice=enVoice;u.rate=rate;u.volume=1;
+  u.onstart=()=>setStat('🔊 Konuşuyor…');
+  u.onend=()=>{setStat('');if(resumeTimer){clearInterval(resumeTimer);resumeTimer=null}if(cb)cb();};
+  u.onerror=(e)=>{setStat('⚠️ Ses başlamadı ('+((e&&e.error)||'?')+'). Sessiz modu kapat.',1);if(resumeTimer){clearInterval(resumeTimer);resumeTimer=null}if(cb)cb();};
+  try{speechSynthesis.speak(u)}catch(e){setStat('⚠️ Ses başlatılamadı.',1);if(cb)cb();return;}
+  if(resumeTimer)clearInterval(resumeTimer);
+  resumeTimer=setInterval(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume();if(!speechSynthesis.speaking){clearInterval(resumeTimer);resumeTimer=null}}catch(e){}},300);
+}
+document.addEventListener('touchstart',warm,{once:true,passive:true});
+document.addEventListener('click',warm,{once:true});
+$('#test').onclick=()=>{warm();if(!speechOK){setStat('⚠️ Tarayıcı sesi desteklemiyor.',1);return;}setStat('Deneniyor…');setTimeout(()=>say('Hello. This is a test. One, two, three.',()=>setStat('✅ Ses çalışıyor! Artık Dinle butonlarını kullanabilirsin.')),120);};
+
+/* ---------- render ---------- */
+function filtered(){return cat===0?D:D.filter(d=>d.c===cat);}
+function buildCats(){
+  let h=`<div class="chip ${cat===0?'on':''}" data-cat="0">Tümü (100)</div>`;
+  CATS.forEach(c=>h+=`<div class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${c.name}</div>`);
+  $('#cats').innerHTML=h;
+  $('#cats').querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{cat=parseInt(ch.dataset.cat);stopSpeak();playing=false;$('#play').textContent='▶';render();});
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function card(d){
+  const fc=mode==='flash',dn=isDone(d.id);
+  return `<div class="card ${fc?'fc':''}" data-id="${d.id}" id="card${d.id}">
+    <div class="qrow"><div class="num">${d.id}</div><div class="q">${d.q}</div></div>
+    <div class="tr">🔎 ${esc(d.tr)}</div>
+    ${fc?`<div class="tap" data-rev="${d.id}">👆 Cevabı görmek için dokun</div>`:''}
+    <div class="albl">SENİN CEVABIN (düzenleyebilirsin) <span class="rst" data-rst="${d.id}">↺ modele dön</span></div>
+    <textarea class="a" data-ed="${d.id}" rows="1">${esc(ans(d.id))}</textarea>
+    <div class="btns">
+      <button class="b play" data-say="${d.id}">🔊 Dinle</button>
+      <button class="b ${dn?'done':''}" data-done="${d.id}">${dn?'✓ Öğrendim':'Öğrendim mi?'}</button>
+    </div>
+  </div>`;
+}
+function autogrow(t){t.style.height='auto';t.style.height=(t.scrollHeight)+'px';}
+function render(){
+  document.querySelectorAll('.mode').forEach(m=>m.classList.toggle('on',m.dataset.mode===mode));
+  buildCats();
+  const list=filtered();
+  const learned=list.filter(d=>isDone(d.id)).length;
+  $('#count').innerHTML=`${list.length} soru · <b style="color:var(--good)">${learned} öğrenildi</b> · <span class="reset" id="rst">ilerlemeyi sıfırla</span>`;
+  $('#wrap').innerHTML=list.map(card).join('');
+  const rb=$('#rst');if(rb)rb.onclick=()=>{if(confirm('İlerleme (öğrenildi işaretleri) sıfırlansın mı? Cevapların silinmez.')){const p=prof();p.done={};saveProf(p);render();}};
+  const w=$('#wrap');
+  w.querySelectorAll('textarea.a').forEach(t=>{autogrow(t);
+    t.addEventListener('input',()=>{autogrow(t);setAns(t.dataset.ed,t.value);});
+  });
+  w.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{warm();const d=D.find(x=>x.id==b.dataset.say);markActive(d.id);say(d.q,()=>setTimeout(()=>say(ans(d.id)),350));});
+  w.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{toggleDone(b.dataset.done);render();});
+  w.querySelectorAll('[data-rev]').forEach(t=>t.onclick=()=>{const c=t.closest('.card');c.classList.toggle('rev');c.querySelectorAll('textarea.a').forEach(autogrow);});
+  w.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const id=b.dataset.rst;setAns(id,D.find(d=>d.id==id).a);const ta=w.querySelector(`[data-ed="${id}"]`);if(ta){ta.value=D.find(d=>d.id==id).a;autogrow(ta);}});
+  $('#dock').classList.toggle('hide',mode!=='listen');
+  updateDock();
+}
+function markActive(id){document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));const el=document.getElementById('card'+id);if(el){el.classList.add('active');el.scrollIntoView({behavior:'smooth',block:'center'});}}
+
+/* ---------- listen ---------- */
+let seq=[],seqPos=0,playing=false,repeat=false;
+function startListen(){seq=filtered();if(!seq.length)return;if(seqPos>=seq.length)seqPos=0;playing=true;$('#play').textContent='⏸';playStep();}
+function playStep(){if(!playing)return;const d=seq[seqPos];if(!d){playing=false;$('#play').textContent='▶';return;}markActive(d.id);updateDock();
+  say(d.q,()=>{if(!playing)return;setTimeout(()=>{if(!playing)return;say(ans(d.id),()=>{if(!playing)return;setTimeout(()=>{if(!playing)return;seqPos++;if(seqPos>=seq.length){if(repeat)seqPos=0;else{playing=false;$('#play').textContent='▶';updateDock();return;}}playStep();},600);});},400);});
+}
+function updateDock(){const list=filtered();$('#dpos').textContent=playing?`${seqPos+1} / ${list.length} okunuyor…`:(seq.length?`${(seqPos||0)+1} / ${list.length}`:`${list.length} soru hazır`);$('#dstate').textContent=playing?'Dinleniyor — soru + senin cevabın':'Dinleme Modu — hepsini arka arkaya okur';}
+$('#play').onclick=()=>{warm();if(mode!=='listen'){mode='listen';render();}if(playing){playing=false;stopSpeak();$('#play').textContent='▶';updateDock();}else startListen();};
+$('#next').onclick=()=>{seq=filtered();seqPos=Math.min((seqPos||0)+1,seq.length-1);stopSpeak();if(playing)playStep();else{markActive(seq[seqPos].id);updateDock();}};
+$('#prev').onclick=()=>{seq=filtered();seqPos=Math.max((seqPos||0)-1,0);stopSpeak();if(playing)playStep();else{markActive(seq[seqPos].id);updateDock();}};
+$('#rep').onclick=()=>{repeat=!repeat;$('#rep').style.color=repeat?'var(--good)':'';};
+$('#spd').value=rate;$('#spdlbl').textContent='Hız '+rate.toFixed(2)+'x';
+$('#spd').oninput=e=>{rate=parseFloat(e.target.value);$('#spdlbl').textContent='Hız '+rate.toFixed(2)+'x';localStorage.setItem('b1rate',rate);};
+document.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{mode=m.dataset.mode;stopSpeak();playing=false;$('#play').textContent='▶';if(mode!=='listen')seqPos=0;render();});
+</script>
+</body>
+</html>
