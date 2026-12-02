@@ -289,7 +289,7 @@ let rate=parseFloat(localStorage.getItem('b1rate')||'0.95');
 function setStat(m,e){const s=$('#stat');if(s){s.textContent=m;s.classList.toggle('err',!!e);}}
 function loadVoices(){if(!speechOK)return;try{voices=speechSynthesis.getVoices()}catch(e){voices=[]}enVoice=voices.find(v=>/en[-_]GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;}
 if(speechOK){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
-function warm(){if(!speechOK||warmed)return;try{const u=new SpeechSynthesisUtterance('ok');u.volume=0;u.rate=1.4;speechSynthesis.speak(u);warmed=true}catch(e){}}
+function warm(){warmed=true;}
 function stopSpeak(){if(!speechOK)return;try{speechSynthesis.cancel()}catch(e){}if(resumeTimer){clearInterval(resumeTimer);resumeTimer=null}}
 function say(text,cb){
   if(!speechOK){setStat('⚠️ Bu tarayıcı sesli okumayı desteklemiyor. Safari/Chrome dene.',1);if(cb)cb();return;}
@@ -304,7 +304,20 @@ function say(text,cb){
 }
 document.addEventListener('touchstart',warm,{once:true,passive:true});
 document.addEventListener('click',warm,{once:true});
-$('#test').onclick=()=>{warm();if(!speechOK){setStat('⚠️ Tarayıcı sesi desteklemiyor.',1);return;}setStat('Deneniyor…');setTimeout(()=>say('Hello. This is a test. One, two, three.',()=>setStat('✅ Ses çalışıyor! Artık Dinle butonlarını kullanabilirsin.')),120);};
+$('#test').onclick=()=>{
+  if(!speechOK){setStat('⚠️ Tarayıcı sesi desteklemiyor.',1);return;}
+  // iOS: konuşmayı DOĞRUDAN dokunma anında başlat (gecikme yok)
+  try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance('Hello. This is a test. One, two, three.');
+  u.lang='en-GB';if(enVoice)u.voice=enVoice;u.rate=rate;u.volume=1;
+  u.onstart=()=>setStat('🔊 Konuşuyor… duyuyor musun?');
+  u.onend=()=>setStat('✅ Bitti. Ses geldiyse Dinle butonları da çalışır. Gelmediyse yan sessiz anahtarını kapat + sesi aç.');
+  u.onerror=(e)=>setStat('⚠️ Ses başlamadı ('+((e&&e.error)||'?')+'). Yan sessiz anahtarını kapat, sesi aç, tekrar bas.',1);
+  warmed=true;
+  try{speechSynthesis.speak(u);}catch(e){setStat('⚠️ Başlatılamadı.',1);}
+  setStat('🔈 Deneniyor… (ses yoksa yan sessiz anahtarını kapat)');
+  setTimeout(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},250);
+};
 
 /* ---------- render ---------- */
 function filtered(){return cat===0?D:D.filter(d=>d.c===cat);}
